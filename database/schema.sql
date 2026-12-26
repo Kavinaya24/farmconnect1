@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(120) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL, role ENUM('farmer','buyer','admin') NOT NULL,
+ district VARCHAR(100) NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS categories (
+ id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(80) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS products (
+ id INT PRIMARY KEY AUTO_INCREMENT, farmer_id INT NOT NULL, category_id INT NOT NULL,
+ name VARCHAR(120) NOT NULL, description TEXT NOT NULL, price DECIMAL(12,2) NOT NULL,
+ stock DECIMAL(12,2) NOT NULL, unit VARCHAR(20) NOT NULL, active BOOLEAN DEFAULT TRUE,
+ approved BOOLEAN DEFAULT FALSE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(farmer_id) REFERENCES users(id), FOREIGN KEY(category_id) REFERENCES categories(id),
+ INDEX(category_id), INDEX(farmer_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS cart_items (
+ buyer_id INT NOT NULL, product_id INT NOT NULL, quantity DECIMAL(12,2) NOT NULL,
+ PRIMARY KEY(buyer_id,product_id), FOREIGN KEY(buyer_id) REFERENCES users(id), FOREIGN KEY(product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS orders (
+ id INT PRIMARY KEY AUTO_INCREMENT, buyer_id INT NOT NULL, farmer_id INT NOT NULL,
+ total DECIMAL(12,2) NOT NULL, address VARCHAR(500) NOT NULL,
+ status ENUM('Pending','Accepted','Dispatched','Delivered','Cancelled') NOT NULL DEFAULT 'Pending',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(buyer_id) REFERENCES users(id), FOREIGN KEY(farmer_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_items (
+ id INT PRIMARY KEY AUTO_INCREMENT, order_id INT NOT NULL, product_id INT NOT NULL,
+ name VARCHAR(120) NOT NULL, unit VARCHAR(20) NOT NULL, price DECIMAL(12,2) NOT NULL, quantity DECIMAL(12,2) NOT NULL,
+ FOREIGN KEY(order_id) REFERENCES orders(id), FOREIGN KEY(product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS wishlists (
+ buyer_id INT NOT NULL, product_id INT NOT NULL, PRIMARY KEY(buyer_id,product_id),
+ FOREIGN KEY(buyer_id) REFERENCES users(id), FOREIGN KEY(product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
